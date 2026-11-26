@@ -178,3 +178,55 @@ async def test_gemini_non_retryable_error_body_with_api_key_does_not_leak(gemini
                 [{"role": "user", "parts": [{"text": "hi"}]}],
             )
         assert sensitive_key not in exc_info.value.message
+
+
+@pytest.mark.asyncio
+async def test_gemini_extract_response_text_from_envelope(gemini_client):
+    """Verify generated JSON text is extracted from Gemini response envelope."""
+    import json
+    envelope = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [
+                        {"text": '{"action": "ask_question", "question": "What is the model?"}'}
+                    ],
+                    "role": "model",
+                },
+                "finishReason": "STOP",
+            }
+        ]
+    }
+    extracted = gemini_client._extract_response_text(json.dumps(envelope))
+    assert extracted == '{"action": "ask_question", "question": "What is the model?"}'
+
+
+@pytest.mark.asyncio
+async def test_gemini_generate_response_parses_envelope(gemini_client):
+    """Verify generate_response properly extracts candidate parts text and parses LLMResponse."""
+    import json
+    envelope = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [
+                        {
+                            "text": (
+                                '{"action": "ask_question", "question": "Check pressure gauge?", '
+                                '"confidence": 0.8, "possible_causes": [], "troubleshooting_steps": []}'
+                            )
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+    mock_post = AsyncMock(return_value=FakeResponse(text=json.dumps(envelope)))
+    mock_client = make_mock_async_client(mock_post)
+    with patch("backend.llm_client.httpx.AsyncClient", return_value=mock_client):
+        resp = await gemini_client.generate_response(
+            "system prompt",
+            [{"role": "user", "content": "hi"}],
+        )
+        assert resp.action.value == "ask_question"
+        assert resp.question == "Check pressure gauge?"

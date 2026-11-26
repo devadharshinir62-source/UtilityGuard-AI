@@ -114,6 +114,29 @@ async def chat_message(request: ChatRequest):
         }
     ] + session.messages
 
+    # If session already escalated, return stored response without further processing
+    if session.escalated and session.escalated_response:
+        return ChatResponse(session_id=session.session_id, response=session.escalated_response)
+
+    # Safety check: detect hazardous user input before any external calls
+    from backend.safety import detect_hazard, get_full_safety_message
+    hazard, reason = detect_hazard(request.message)
+    if hazard:
+        from backend.schemas import LLMResponse, ActionType
+        response = LLMResponse(
+            action=ActionType.ESCALATE,
+            escalation_reason=reason,
+            safety_warning=get_full_safety_message(),
+        )
+        session.escalated = True
+        session.escalated_response = response
+        session_manager.update_session_with_response(session, response)
+        session.messages.append({
+            "role": "assistant",
+            "content": response.safety_warning,
+        })
+        return ChatResponse(session_id=session.session_id, response=response)
+
     try:
         client = get_llm_client()
 
