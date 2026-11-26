@@ -1,0 +1,27 @@
+
+[
+  {
+    "id": "m1",
+    "equipmentId": "c1",
+    "date": "2023-05-12",
+    "description": "Replaced worn seal on Air Compressor",
+    "performedBy": "Technician A",
+    "status": "completed"
+  },
+  {
+    "id": "m2",
+    "equipmentId": "v1",
+    "date": "2023-06-08",
+    "description": "Cleaned refrigerant filter on VRV Unit",
+    "performedBy": "Technician B",
+    "status": "completed"
+  },
+  {
+    "id": "m3",
+    "equipmentId": "c2",
+    "date": "2023-07-20",
+    "description": "Performed scheduled lubrication",
+    "performedBy": "Technician C",
+    "status": "completed"
+  }
+]

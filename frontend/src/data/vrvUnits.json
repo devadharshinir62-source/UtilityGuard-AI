@@ -1,0 +1,17 @@
+
+[
+  {
+    "id": "V-001",
+    "name": "VRV Unit Gamma",
+    "manufacturer": "CoolTech",
+    "model": "VT‑500",
+    "status": "operational"
+  },
+  {
+    "id": "V-002",
+    "name": "VRV Unit Delta",
+    "manufacturer": "CoolTech",
+    "model": "VT‑600",
+    "status": "fault"
+  }
+]

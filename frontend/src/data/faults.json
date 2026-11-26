@@ -1,0 +1,21 @@
+
+[
+  {
+    "id": "F-001",
+    "equipmentId": "C-001",
+    "errorCode": "E-12",
+    "symptom": "High pressure vibration",
+    "severity": "critical",
+    "status": "open",
+    "timestamp": "2026-11-20T08:15:00Z"
+  },
+  {
+    "id": "F-002",
+    "equipmentId": "V-002",
+    "errorCode": "VRV-03",
+    "symptom": "Temperature rise",
+    "severity": "warning",
+    "status": "investigating",
+    "timestamp": "2026-11-22T14:30:00Z"
+  }
+]
