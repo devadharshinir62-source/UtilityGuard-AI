@@ -20,6 +20,8 @@ export interface LLMResponse {
   safety_warning: string | null;
   escalation_reason: string | null;
   sources: string[];
+  evidence_summary?: string | null;
+  evidence_gaps?: string[];
 }
 
 export interface StartRequest {

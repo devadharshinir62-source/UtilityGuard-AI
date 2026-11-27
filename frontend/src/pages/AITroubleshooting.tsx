@@ -122,7 +122,8 @@ const AITroubleshooting: React.FC = () => {
     setError(null);
   };
 
-  const isCompleted = currentAction === 'diagnose' || currentAction === 'escalate';
+  // Only truly lock the chat input if an active terminal safety escalation occurs
+  const isSafetyLocked = currentAction === 'escalate';
 
   return (
     <div className="space-y-4">
@@ -247,32 +248,49 @@ const AITroubleshooting: React.FC = () => {
               )}
 
               {/* Quick Actions & Message Input */}
-              <div className="mt-3">
-                {/* Quick Action: "I don't know" button */}
-                {!isCompleted && (
-                  <div className="flex items-center justify-between mb-2">
+              <div className="mt-3 space-y-3">
+                {/* Session controls and quick actions */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    {!isSafetyLocked && (
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => handleSend("I don't know")}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-charcoal-900 text-teal border border-teal/40 hover:border-teal hover:bg-charcoal-700 disabled:opacity-50 transition shadow-sm"
+                        title="Skip this question if information is unavailable"
+                      >
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        <span>I don't know</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={loading}
-                      onClick={() => handleSend("I don't know")}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-charcoal-900 text-teal border border-teal/40 hover:border-teal hover:bg-charcoal-700 disabled:opacity-50 transition shadow-sm"
-                      title="Skip this question if information is unavailable"
+                      onClick={handleResetSession}
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-charcoal-900 text-gray-200 border border-gray-700 hover:border-teal hover:bg-charcoal-700 disabled:opacity-50 transition shadow-sm"
+                      title="Start a fresh troubleshooting session"
                     >
-                      <HelpCircle className="w-3.5 h-3.5" />
-                      <span>I don't know</span>
+                      <RotateCcw className="w-3.5 h-3.5 text-teal" />
+                      <span>Start Another Session</span>
                     </button>
-                    <span className="text-[11px] text-gray-400">
-                      Answer one question at a time or use quick actions
-                    </span>
                   </div>
-                )}
 
-                {/* Completed Action Notice */}
-                {isCompleted ? (
-                  <div className="p-3 bg-charcoal-900 border border-gray-700 rounded-lg flex items-center justify-between text-xs text-gray-300">
+                  <span className="text-[11px] text-gray-400">
+                    {currentAction === 'diagnose'
+                      ? 'Diagnosis displayed. You can provide new symptoms, ask questions, or start a new session.'
+                      : isSafetyLocked
+                      ? 'Session locked due to safety escalation.'
+                      : 'Answer questions, provide new symptoms, or use quick actions'}
+                  </span>
+                </div>
+
+                {/* Completed Escalation Lock Notice vs Active Input */}
+                {isSafetyLocked ? (
+                  <div className="p-3 bg-red-950/40 border border-red-700/50 rounded-lg flex items-center justify-between text-xs text-red-200">
                     <span>
-                      Troubleshooting workflow reached a final{' '}
-                      <strong className="text-teal capitalize">{currentAction}</strong> outcome.
+                      Troubleshooting workflow reached a terminal{' '}
+                      <strong className="text-red-400 uppercase">safety escalation</strong>. Chat input is locked.
                     </span>
                     <button
                       onClick={handleResetSession}

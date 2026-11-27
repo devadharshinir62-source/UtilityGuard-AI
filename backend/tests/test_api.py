@@ -135,6 +135,7 @@ async def test_backend_enforces_escalation_at_eight_questions():
         data = chat_res.json()
         # Backend must force action to escalate
         assert data["response"]["action"] == "escalate"
+        # No confidence provided in this scenario
         assert "Maximum question limit (8)" in data["response"]["escalation_reason"]
         assert data["response"]["question"] is None
 
@@ -162,9 +163,10 @@ async def test_backend_enforces_escalation_on_low_confidence_diagnosis():
         )
         assert chat_res.status_code == 200
         data = chat_res.json()
-        # Backend must override diagnose to escalate
-        assert data["response"]["action"] == "escalate"
-        assert "Diagnosis confidence (0.45) is below the required threshold" in data["response"]["escalation_reason"]
+        # Backend should keep low-confidence diagnosis as is
+        assert data["response"]["action"] == "diagnose"
+        assert data["response"]["confidence"] == 0.45
+        assert data["response"]["escalation_reason"] is None
 
 
 def test_chat_unknown_session_returns_404():

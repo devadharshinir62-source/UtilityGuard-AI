@@ -105,21 +105,26 @@ class SessionManager:
         current: CollectedInfo,
         incoming: CollectedInfo,
     ) -> CollectedInfo:
-        """Merge new information without duplicating symptoms."""
+        """Merge new information with existing information, allowing updates/corrections."""
 
+        # If incoming provides a non-empty field, it takes precedence (allowing user corrections).
+        # Otherwise, preserve the current collected field.
         equipment_model = (
             incoming.equipment_model
-            or current.equipment_model
+            if incoming.equipment_model is not None and incoming.equipment_model != ""
+            else current.equipment_model
         )
 
         error_code = (
             incoming.error_code
-            or current.error_code
+            if incoming.error_code is not None and incoming.error_code != ""
+            else current.error_code
         )
 
         operating_conditions = (
             incoming.operating_conditions
-            or current.operating_conditions
+            if incoming.operating_conditions is not None and incoming.operating_conditions != ""
+            else current.operating_conditions
         )
 
         seen_symptoms = set()
@@ -158,6 +163,23 @@ class SessionManager:
                 seen_unknowns.add(field_key)
                 merged_unknowns.append(clean)
 
+        # If a field was previously marked unknown but is now provided, remove it from unknown_fields
+        if equipment_model:
+            merged_unknowns = [
+                f for f in merged_unknowns
+                if f.lower() not in ("equipment_model", "model", "manufacturer", "manufacturer_model")
+            ]
+        if error_code:
+            merged_unknowns = [
+                f for f in merged_unknowns
+                if f.lower() not in ("error_code", "error", "code")
+            ]
+        if operating_conditions:
+            merged_unknowns = [
+                f for f in merged_unknowns
+                if f.lower() not in ("operating_conditions", "conditions")
+            ]
+
         return CollectedInfo(
             equipment_model=equipment_model,
             error_code=error_code,
@@ -180,11 +202,31 @@ class SessionManager:
 
         response.collected_info = session.collected_info
 
-        # Do not escalate only because manufacturer or model
-        # information is missing.
+        # Do not escalate solely because manufacturer/model is missing,
+        # OR solely because an error code was not found or is unverified in search results
+        # when symptoms have not yet been collected or investigated.
         reason_text = (
             response.escalation_reason or ""
         ).lower()
+
+        hazard_terms = (
+            "smoke",
+            "burning smell",
+            "electrical hazard",
+            "refrigerant leak",
+            "unusual pressure",
+            "pressure hazard",
+            "shock",
+            "spark",
+            "fire",
+            "flame",
+            "explosion",
+        )
+
+        explicit_hazard = any(
+            term in reason_text
+            for term in hazard_terms
+        )
 
         missing_information_only = (
             response.action == ActionType.ESCALATE
@@ -200,22 +242,27 @@ class SessionManager:
             )
         )
 
-        hazard_terms = (
-            "smoke",
-            "burning smell",
-            "electrical hazard",
-            "refrigerant leak",
-            "unusual pressure",
-            "pressure hazard",
-        )
-
-        explicit_hazard = any(
-            term in reason_text
-            for term in hazard_terms
+        unverified_code_premature_escalation = (
+            response.action == ActionType.ESCALATE
+            and not explicit_hazard
+            and len(session.collected_info.symptoms) == 0
+            and any(
+                phrase in reason_text
+                for phrase in (
+                    "unverified",
+                    "not found",
+                    "cannot be verified",
+                    "could not be verified",
+                    "not confirmed",
+                    "no official documentation",
+                    "insufficient evidence",
+                    "search results",
+                )
+            )
         )
 
         if (
-            missing_information_only
+            (missing_information_only or unverified_code_premature_escalation)
             and not explicit_hazard
         ):
             error_code = (
@@ -224,10 +271,9 @@ class SessionManager:
 
             if error_code:
                 response.question = (
-                    f"Besides error code {error_code}, "
-                    "are you noticing any unusual sounds, "
-                    "vibrations, temperature changes, "
-                    "or other symptoms?"
+                    f"The error code {error_code} has not been verified against manufacturer documentation yet. "
+                    "Are you noticing any symptoms such as unusual sounds, vibration, temperature changes, "
+                    "leaks, or pressure issues?"
                 )
             else:
                 response.question = (
@@ -239,10 +285,11 @@ class SessionManager:
             response.action = ActionType.ASK_QUESTION
             response.escalation_reason = None
 
-        # Low-confidence diagnosis must be escalated.
+        # Low-confidence diagnosis may be presented as a preliminary diagnosis.
+        # Only enforce escalation for very low confidence (<0.4).
         if (
             response.action == ActionType.DIAGNOSE
-            and response.confidence < 0.6
+            and response.confidence < 0.4
         ):
             response.action = ActionType.ESCALATE
             response.question = None
@@ -250,7 +297,7 @@ class SessionManager:
             reason = (
                 f"Diagnosis confidence "
                 f"({response.confidence:.2f}) is below "
-                "the required threshold (0.60)."
+                "the required threshold (0.40)."
             )
 
             response.escalation_reason = (
