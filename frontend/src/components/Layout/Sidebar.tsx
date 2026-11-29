@@ -1,6 +1,6 @@
 
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wrench, ListChecks } from 'lucide-react';
+import { Wrench, ListChecks } from 'lucide-react';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -9,8 +9,7 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggle }) => {
   const navItems = [
-    { name: 'AI Troubleshooting', path: '/ai-troubleshooting', icon: Wrench },
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { name: 'AI Troubleshooting', path: '/', icon: Wrench },
   ];
 
   return (

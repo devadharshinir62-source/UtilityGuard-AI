@@ -7,6 +7,7 @@ import {
   ThermometerSnowflake,
   Loader2,
   AlertCircle,
+  Languages,
 } from 'lucide-react';
 import { ChatWindow } from '../components/UI/ChatWindow';
 import type { ChatMessage } from '../components/UI/ChatBubble';
@@ -19,6 +20,7 @@ import {
 } from '../services/api';
 import type {
   EquipmentType,
+  SupportedLanguage,
   CollectedInfo,
   ActionType,
 } from '../types/troubleshooting';
@@ -26,6 +28,7 @@ import type {
 const AITroubleshooting: React.FC = () => {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
+  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>('English');
   const [collectedInfo, setCollectedInfo] = useState<CollectedInfo | null>(null);
   const [currentAction, setCurrentAction] = useState<ActionType | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -34,17 +37,19 @@ const AITroubleshooting: React.FC = () => {
 
   /**
    * Handle starting a new troubleshooting session.
-   * Calls POST /start with the chosen equipment type.
+   * Calls POST /start with the chosen equipment type and selected language.
    */
-  const handleStartSession = async (equipmentType: EquipmentType) => {
+  const handleStartSession = async (equipmentType: EquipmentType, lang?: SupportedLanguage) => {
     if (loading) return;
+    const languageToUse = lang || selectedLanguage;
     setLoading(true);
     setError(null);
 
     try {
-      const data = await startTroubleshootingSession(equipmentType);
+      const data = await startTroubleshootingSession(equipmentType, languageToUse);
       setSessionId(data.session_id);
       setSelectedEquipment(equipmentType);
+      setSelectedLanguage(languageToUse);
       setCollectedInfo(data.response.collected_info);
       setCurrentAction(data.response.action);
 
@@ -111,11 +116,12 @@ const AITroubleshooting: React.FC = () => {
   };
 
   /**
-   * Reset state and prompt the user to select an equipment type again.
+   * Reset state and prompt the user to select language and equipment type again.
    */
   const handleResetSession = () => {
     setSessionId(null);
     setSelectedEquipment(null);
+    setSelectedLanguage('English');
     setCollectedInfo(null);
     setCurrentAction(null);
     setMessages([]);
@@ -176,6 +182,15 @@ const AITroubleshooting: React.FC = () => {
                 {selectedEquipment && (
                   <Badge variant="success">{selectedEquipment}</Badge>
                 )}
+                {sessionId && (
+                  <Badge variant="primary">
+                    {selectedLanguage === 'Tamil'
+                      ? 'தமிழ்'
+                      : selectedLanguage === 'Hindi'
+                      ? 'हिन्दी'
+                      : 'English'}
+                  </Badge>
+                )}
               </h1>
               <p className="text-xs text-gray-400 mt-0.5">
                 Dynamic, evidence-grounded fault diagnosis for utility plant operations.
@@ -188,43 +203,85 @@ const AITroubleshooting: React.FC = () => {
             )}
           </div>
 
-          {/* Equipment Selection Landing (when no session active) */}
+          {/* Equipment & Language Selection Landing (when no session active) */}
           {!sessionId && (
-            <div className="my-auto py-8 text-center space-y-4">
-              <div className="text-gray-300 text-sm font-medium">
-                Select equipment to start an interactive troubleshooting session:
+            <div className="my-auto py-8 text-center space-y-6">
+              {/* Language Selection Step */}
+              <div className="max-w-md mx-auto p-4 bg-charcoal-900/80 border border-gray-700/60 rounded-xl space-y-3">
+                <div className="flex items-center justify-center gap-2 text-teal text-sm font-semibold">
+                  <Languages className="w-4 h-4" />
+                  <span>Preferred Language / விருப்பமான மொழி / पसंदीदा भाषा</span>
+                </div>
+                <div className="text-gray-300 text-xs">
+                  Select your preferred language for the troubleshooting conversation:
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  {(
+                    [
+                      { code: 'English', label: 'English', sub: 'English' },
+                      { code: 'Tamil', label: 'தமிழ்', sub: 'Tamil' },
+                      { code: 'Hindi', label: 'हिन्दी', sub: 'Hindi' },
+                    ] as const
+                  ).map((lang) => {
+                    const isSelected = selectedLanguage === lang.code;
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => setSelectedLanguage(lang.code)}
+                        className={`py-2 px-3 rounded-lg border text-xs font-medium transition-all ${
+                          isSelected
+                            ? 'bg-teal-600/20 border-teal text-teal shadow-md shadow-teal/10 font-bold'
+                            : 'bg-charcoal-800 border-gray-700 text-gray-300 hover:border-gray-500 hover:text-white'
+                        }`}
+                      >
+                        <div className="text-sm">{lang.label}</div>
+                        <div className="text-[10px] opacity-75">{lang.sub}</div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="flex flex-wrap justify-center gap-4">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleStartSession('Air Compressor')}
-                  className="flex items-center gap-3 px-6 py-4 rounded-xl bg-navy hover:bg-navy-800 border border-teal/40 hover:border-teal text-gray-100 font-medium transition-all shadow-lg hover:shadow-teal/20 group"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-teal/10 border border-teal/30 flex items-center justify-center text-teal group-hover:scale-110 transition-transform">
-                    <Cpu className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-sm font-semibold text-teal">Air Compressor</div>
-                    <div className="text-[11px] text-gray-400">Utility Air & Screw Compressors</div>
-                  </div>
-                </button>
 
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleStartSession('VRV Unit')}
-                  className="flex items-center gap-3 px-6 py-4 rounded-xl bg-navy hover:bg-navy-800 border border-blue-500/40 hover:border-blue-400 text-gray-100 font-medium transition-all shadow-lg hover:shadow-blue-500/20 group"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
-                    <ThermometerSnowflake className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-sm font-semibold text-blue-400">VRV Unit</div>
-                    <div className="text-[11px] text-gray-400">Variable Refrigerant HVAC Systems</div>
-                  </div>
-                </button>
+              {/* Equipment Selection */}
+              <div className="space-y-3">
+                <div className="text-gray-300 text-sm font-medium">
+                  Select equipment to start an interactive troubleshooting session:
+                </div>
+                <div className="flex flex-wrap justify-center gap-4">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleStartSession('Air Compressor')}
+                    className="flex items-center gap-3 px-6 py-4 rounded-xl bg-navy hover:bg-navy-800 border border-teal/40 hover:border-teal text-gray-100 font-medium transition-all shadow-lg hover:shadow-teal/20 group"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-teal/10 border border-teal/30 flex items-center justify-center text-teal group-hover:scale-110 transition-transform">
+                      <Cpu className="w-5 h-5" />
+                    </div>
+                    <div className="text-left">
+                      <div className="text-sm font-semibold text-teal">Air Compressor</div>
+                      <div className="text-[11px] text-gray-400">Utility Air & Screw Compressors</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleStartSession('VRV Unit')}
+                    className="flex items-center gap-3 px-6 py-4 rounded-xl bg-navy hover:bg-navy-800 border border-blue-500/40 hover:border-blue-400 text-gray-100 font-medium transition-all shadow-lg hover:shadow-blue-500/20 group"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                      <ThermometerSnowflake className="w-5 h-5" />
+                    </div>
+                    <div className="text-left">
+                      <div className="text-sm font-semibold text-blue-400">VRV Unit</div>
+                      <div className="text-[11px] text-gray-400">Variable Refrigerant HVAC Systems</div>
+                    </div>
+                  </button>
+                </div>
               </div>
+
               {loading && (
                 <div className="flex items-center justify-center gap-2 text-teal text-xs pt-4">
                   <Loader2 className="w-4 h-4 animate-spin" />

@@ -9,6 +9,11 @@ class EquipmentType(str, Enum):
     AIR_COMPRESSOR = "Air Compressor"
     VRV_UNIT = "VRV Unit"
 
+class SupportedLanguage(str, Enum):
+    ENGLISH = "English"
+    TAMIL = "Tamil"
+    HINDI = "Hindi"
+
 class ActionType(str, Enum):
     ASK_QUESTION = "ask_question"
     DIAGNOSE = "diagnose"
@@ -187,6 +192,7 @@ class ApiResponse(LLMResponse):
 # ----------------------------------------------------------------------
 class StartRequest(BaseModel):
     equipment_type: EquipmentType
+    language: Optional[SupportedLanguage] = SupportedLanguage.ENGLISH
 
 class StartResponse(BaseModel):
     session_id: str

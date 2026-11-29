@@ -1,30 +1,43 @@
+
 # Python virtual environment
 venv/
 .venv/
 env/
 
-# Python cache & artifacts
+# Python cache and artifacts
 __pycache__/
 *.py[cod]
 *$py.class
-*.pytest_cache/
+.pytest_cache/
 .coverage
 htmlcov/
 
-# Environment files
+# Environment files and secrets
 .env
 .env.*
+!.env.example
 .env.local
 
-# IDE & Editor files
+# IDE and editor files
 .vscode/
 .idea/
 *.swp
-*.swo
+*.swo/
 
-# OS files
+# Operating system files
 .DS_Store
 Thumbs.db
 
 # Node.js dependencies
 node_modules/
+
+# Backup directories
+backup/
+backup_pre_A1/
+
+# Build files
+dist/
+build/
+
+# Log files
+*.log

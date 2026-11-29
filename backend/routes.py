@@ -10,6 +10,7 @@ from backend.schemas import (
     ChatResponse,
     StartRequest,
     StartResponse,
+    SupportedLanguage,
 )
 from backend.search_client import TavilySearchClient, SearchError
 from backend.session_manager import session_manager
@@ -25,11 +26,13 @@ search_client = TavilySearchClient()
 async def start_session(request: StartRequest):
     """Initialize a troubleshooting session."""
 
-    session = session_manager.create_session(request.equipment_type)
-    system_prompt = build_system_prompt(request.equipment_type)
+    chosen_language = request.language or SupportedLanguage.ENGLISH
+    session = session_manager.create_session(request.equipment_type, language=chosen_language)
+    system_prompt = build_system_prompt(request.equipment_type, language=chosen_language)
 
     seed_message = (
         f"The user selected {request.equipment_type.value}. "
+        f"Preferred communication language: {chosen_language.value}. "
         "Ask the first question."
     )
 
@@ -92,7 +95,7 @@ async def chat_message(request: ChatRequest):
             ),
         )
 
-    system_prompt = build_system_prompt(session.equipment_type)
+    system_prompt = build_system_prompt(session.equipment_type, language=session.language)
 
     session.messages.append({
         "role": "user",

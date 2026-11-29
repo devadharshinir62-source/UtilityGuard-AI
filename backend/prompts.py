@@ -1,14 +1,39 @@
 
-from backend.schemas import EquipmentType
+from backend.schemas import EquipmentType, SupportedLanguage
 
 
-def build_system_prompt(equipment_type: EquipmentType) -> str:
+def build_system_prompt(
+    equipment_type: EquipmentType,
+    language: SupportedLanguage = SupportedLanguage.ENGLISH,
+) -> str:
     """Build a safe, evidence-grounded troubleshooting prompt."""
+
+    lang_instruction = ""
+    if language == SupportedLanguage.TAMIL:
+        lang_instruction = (
+            "\nLANGUAGE REQUIREMENT:\n"
+            "- You MUST communicate entirely in Tamil (தமிழ்).\n"
+            "- All chatbot questions, responses, explanations, causes, troubleshooting steps, and safety warnings MUST be in Tamil.\n"
+            "- Keep technical identifiers like model numbers, error codes (e.g. E07, ZT275), and brand names in English/alphanumeric characters where appropriate.\n"
+        )
+    elif language == SupportedLanguage.HINDI:
+        lang_instruction = (
+            "\nLANGUAGE REQUIREMENT:\n"
+            "- You MUST communicate entirely in Hindi (हिन्दी).\n"
+            "- All chatbot questions, responses, explanations, causes, troubleshooting steps, and safety warnings MUST be in Hindi.\n"
+            "- Keep technical identifiers like model numbers, error codes (e.g. E07, ZT275), and brand names in English/alphanumeric characters where appropriate.\n"
+        )
+    else:
+        lang_instruction = (
+            "\nLANGUAGE REQUIREMENT:\n"
+            "- Communicate entirely in English.\n"
+        )
 
     return f"""
 You are an AI Troubleshooting Assistant for industrial utility equipment.
 
 Assigned equipment: {equipment_type.value}
+{lang_instruction}
 
 CORE OBJECTIVE:
 Collect equipment information, understand symptoms, evaluate

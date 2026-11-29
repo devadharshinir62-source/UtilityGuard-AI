@@ -1,5 +1,7 @@
 export type EquipmentType = 'Air Compressor' | 'VRV Unit';
 
+export type SupportedLanguage = 'English' | 'Tamil' | 'Hindi';
+
 export type ActionType = 'ask_question' | 'diagnose' | 'escalate';
 
 export interface CollectedInfo {
@@ -26,6 +28,7 @@ export interface LLMResponse {
 
 export interface StartRequest {
   equipment_type: EquipmentType;
+  language?: SupportedLanguage;
 }
 
 export interface StartResponse {

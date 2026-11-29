@@ -3,6 +3,7 @@ import type { FaultRecord } from '../types/fault';
 import type { DiagnosisState } from '../types/chat';
 import type {
   EquipmentType,
+  SupportedLanguage,
   StartResponse,
   ChatResponse,
   HealthResponse,
@@ -91,11 +92,12 @@ export const getBackendHealth = async (): Promise<HealthResponse> => {
  */
 export const startTroubleshootingSession = async (
   equipmentType: EquipmentType,
+  language: SupportedLanguage = 'English',
 ): Promise<StartResponse> => {
   const res = await fetch(`${API_BASE_URL}/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ equipment_type: equipmentType }),
+    body: JSON.stringify({ equipment_type: equipmentType, language }),
   });
 
   if (!res.ok) {

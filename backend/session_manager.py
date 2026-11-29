@@ -10,6 +10,7 @@ from backend.schemas import (
     CollectedInfo,
     ActionType,
     LLMResponse,
+    SupportedLanguage,
 )
 
 
@@ -49,6 +50,7 @@ def is_error_code_duplicate(
 class SessionState(BaseModel):
     session_id: str
     equipment_type: EquipmentType
+    language: SupportedLanguage = SupportedLanguage.ENGLISH
 
     collected_info: CollectedInfo = Field(
         default_factory=CollectedInfo
@@ -78,6 +80,7 @@ class SessionManager:
     def create_session(
         self,
         equipment_type: EquipmentType,
+        language: SupportedLanguage = SupportedLanguage.ENGLISH,
     ) -> SessionState:
         """Create and store a new troubleshooting session."""
 
@@ -86,6 +89,7 @@ class SessionManager:
         session = SessionState(
             session_id=session_id,
             equipment_type=equipment_type,
+            language=language,
         )
 
         self._sessions[session_id] = session

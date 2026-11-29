@@ -1,7 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import Layout from './components/Layout/Layout';
-import Dashboard from './pages/Dashboard';
 import AITroubleshooting from './pages/AITroubleshooting';
 
 function App() {
@@ -10,13 +9,12 @@ function App() {
       <Router>
         <Layout>
           <Routes>
-            {/* Primary application landing route */}
-            <Route path="/" element={<Navigate to="/ai-troubleshooting" replace />} />
+            {/* Primary application landing route - direct entry to AI Troubleshooting */}
+            <Route path="/" element={<AITroubleshooting />} />
             <Route path="/ai-troubleshooting" element={<AITroubleshooting />} />
-            <Route path="/dashboard" element={<Dashboard />} />
 
             {/* Fallback redirect */}
-            <Route path="*" element={<Navigate to="/ai-troubleshooting" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>
       </Router>
