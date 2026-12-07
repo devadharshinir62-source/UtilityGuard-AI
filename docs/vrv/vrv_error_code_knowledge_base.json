@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "equipment_type": "VRV Unit",
+    "status": "pending_verified_documentation",
+    "notes": "No verified VRV manufacturer manual or error-code PDF has been provided yet. Only add verified entries derived from official VRV OEM documentation.",
+    "supported_scope": "Multi-manufacturer and multi-model VRV systems"
+  },
+  "schema": {
+    "entry_fields": {
+      "manufacturer": "string (exact OEM name from official manual)",
+      "model": "string (exact unit model or series from official manual)",
+      "error_code": "string (exact controller error or alarm code)",
+      "error_description": "string (official manual description)",
+      "possible_causes": [
+        "string (verified cause documented in the official manual)"
+      ],
+      "recommended_actions": [
+        "string (verified safe observation or technician action from the official manual)"
+      ],
+      "severity": "string (e.g. info | warning | fault | critical)",
+      "source_document": "string (official manual title and document/revision identifier)",
+      "source_page": "string | number (printed page or section reference in source_document)"
+    }
+  },
+  "entries": []
+}
