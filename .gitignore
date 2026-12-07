@@ -41,3 +41,12 @@ build/
 
 # Log files
 *.log
+# Local database
+data/
+
+# Temporary backup files
+*.bak
+*.backup_*
+
+# Temporary test scripts
+test_claude.py
