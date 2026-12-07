@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "equipment_type": "Chiller",
+    "status": "pending_verified_documentation",
+    "manufacturer": null,
+    "equipment_model": null,
+    "document": null,
+    "notes": "No chiller alarm codes or manufacturer manuals have been loaded yet. Add only verified manufacturer documentation entries."
+  },
+  "error_codes": [],
+  "troubleshooting_conditions": []
+}

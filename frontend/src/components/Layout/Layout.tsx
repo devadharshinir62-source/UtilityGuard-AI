@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import Sidebar from './Sidebar';
+import React from 'react';
 import Header from './Header';
 
 interface LayoutProps {
@@ -7,22 +6,12 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-
   return (
-    <div className="flex h-screen bg-charcoal text-gray-100">
-      {/* Sidebar */}
-        <div className={`bg-navy text-gray-200 transition-all duration-300 flex-shrink-0 ${sidebarOpen ? 'w-64' : 'w-16'}`}>
-          <Sidebar isOpen={sidebarOpen} toggle={() => setSidebarOpen(!sidebarOpen)} />
-        </div>
-
-      {/* Main content */}
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-auto p-6 bg-charcoal">
-          {children}
-        </main>
-      </div>
+    <div className="flex flex-col h-screen bg-[#080c1a] text-gray-100 overflow-hidden font-sans">
+      <Header />
+      <main className="flex-1 min-h-0 block lg:flex lg:flex-col overflow-y-auto lg:overflow-hidden bg-[#080c1a]">
+        {children}
+      </main>
     </div>
   );
 };

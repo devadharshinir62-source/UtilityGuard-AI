@@ -234,6 +234,7 @@ async def test_session_remains_active_and_allows_followup_after_diagnosis():
             equipment_model="Atlas Copco GA30",
             error_code=None,
             symptoms=["vibration during startup"],
+            operating_conditions="During startup",
         ),
     )
 
@@ -246,6 +247,7 @@ async def test_session_remains_active_and_allows_followup_after_diagnosis():
             equipment_model="Atlas Copco GA30",
             error_code=None,
             symptoms=["vibration during startup", "oil foaming through sight glass"],
+            operating_conditions="During normal running",
         ),
     )
 
@@ -302,6 +304,7 @@ async def test_severe_hazard_locks_session_even_after_diagnosis():
         collected_info=CollectedInfo(
             equipment_model="Atlas Copco GA30",
             symptoms=["high discharge temperature"],
+            operating_conditions="During normal running",
         ),
     )
 
@@ -482,6 +485,7 @@ async def test_zt275_unverified_e07_with_meaningful_symptoms_produces_preliminar
             equipment_model="Atlas Copco ZT275",
             error_code="E07",
             symptoms=["abnormal startup vibration"],
+            operating_conditions="During startup",
         ),
     )
 
@@ -528,6 +532,7 @@ async def test_session_remains_active_and_allows_followup_after_diagnosis():
             equipment_model="Atlas Copco GA30",
             error_code=None,
             symptoms=["vibration during startup"],
+            operating_conditions="During startup",
         ),
     )
 
@@ -540,6 +545,7 @@ async def test_session_remains_active_and_allows_followup_after_diagnosis():
             equipment_model="Atlas Copco GA30",
             error_code=None,
             symptoms=["vibration during startup", "oil foaming through sight glass"],
+            operating_conditions="During normal running",
         ),
     )
 
@@ -596,6 +602,7 @@ async def test_severe_hazard_locks_session_even_after_diagnosis():
         collected_info=CollectedInfo(
             equipment_model="Atlas Copco GA30",
             symptoms=["high discharge temperature"],
+            operating_conditions="During normal running",
         ),
     )
 

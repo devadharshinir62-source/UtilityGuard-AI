@@ -150,6 +150,7 @@ async def test_backend_enforces_escalation_on_low_confidence_diagnosis():
         confidence=0.45,
         possible_causes=["Low refrigerant level"],
         troubleshooting_steps=["Check pressure gauges"],
+        collected_info={"operating_conditions": "During cooling operation"},
     )
 
     with patch("backend.routes.get_llm_client") as mock_get_client:

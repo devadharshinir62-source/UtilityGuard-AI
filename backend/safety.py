@@ -34,6 +34,9 @@ _SINGLE_PATTERNS: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\bshort ?circuit\w*\b", re.IGNORECASE), "short circuit hazard"),
     (re.compile(r"\b(?:explo\w+|blast|burst|bursting|rupture\w*|bang|boom)\b", re.IGNORECASE), "explosion hazard"),
     (re.compile(r"\b(?:melt|melts|melted|melting|molten)\b", re.IGNORECASE), "melting hazard"),
+    (re.compile(r"\b(?:relief|safety)\s+valve\b.*?\b(?:blow\w*|vent\w*|releas\w*|pop\w*|hiss\w*)\b", re.IGNORECASE), "high pressure release hazard"),
+    (re.compile(r"\b(?:exposed|unguarded)\s+(?:rotating|moving|fan|pump|belt|coupling)\b", re.IGNORECASE), "rotating machinery hazard"),
+    (re.compile(r"\b(?:scalding|steam\s+leak\w*|pressurized\s+(?:water|line)\s+leak\w*)\b", re.IGNORECASE), "pressurized hot water hazard"),
 ]
 
 # Co-occurrence rule definitions
@@ -41,12 +44,24 @@ _CO_OCCURRENCE_RULES: List[Tuple[List[str], List[str]]] = [
     (["unusual", "strange", "chemical", "plastic", "rubber", "electrical", "weird"],
      ["smell", "smells", "odour", "odor", "stench"]),
     (["gas"], ["smell", "smells", "leak", "leaks", "leaking", "odour", "odor"]),
-    (["refrigerant"], ["smell", "smells", "leak", "leaks", "leaking", "odur", "odor"]),
+    (["refrigerant", "freon", "r134a", "r410a", "r407c", "r22"],
+     ["smell", "smells", "leak", "leaks", "leaking", "odur", "odour", "odor", "hiss", "hisses", "hissing", "spray", "sprays", "spraying"]),
     (["oil"], ["leak", "leaks", "leaking", "spray", "sprays", "spraying", "sprayed"]),
     (["air"], ["hiss", "hisses", "hissing", "leak", "leaks", "leaking"]),
-    (["tank", "vessel", "receiver"], ["bulg\w*", "crack\w*", "damag\w*", "deform\w*"]),
-    (["casing", "body", "motor"], ["hot", "overheat\w*"]),
-    (["trip", "trips", "tripped", "tripping"], ["again", "repeated\w*", "keeps", "keep", "breaker", "mcb", "mccb", "overload"]),
+    (["hot water", "pressurized water", "condenser water", "chilled water", "steam"],
+     ["spray\\w*", "gush\\w*", "jet\\w*", "burst\\w*", "ruptur\\w*"]),
+    (["hot water", "boiling water", "steam"],
+     ["leak\\w*", "escap\\w*", "hiss\\w*"]),
+    (["tank", "vessel", "receiver", "evaporator", "condenser", "header", "pipe"],
+     ["bulg\\w*", "crack\\w*", "damag\\w*", "deform\\w*", "ruptur\\w*"]),
+    (["casing", "body", "motor"], ["hot", "overheat\\w*"]),
+    (["live", "exposed", "bare", "damaged"],
+     ["wire\\w*", "wiring", "cable\\w*", "busbar\\w*", "terminal\\w*"]),
+    (["panel", "enclosure", "cabinet", "starter", "contactor"],
+     ["spark\\w*", "arc\\w*", "smok\\w*", "burn\\w*", "hot", "overheat\\w*", "melt\\w*"]),
+    (["fan", "impeller", "blade\\w*", "coupling", "pump"],
+     ["shatter\\w*", "flying", "detached"]),
+    (["trip", "trips", "tripped", "tripping"], ["again", "repeated\\w*", "keeps", "keep", "breaker", "mcb", "mccb", "overload"]),
 ]
 
 def _matches_cooccurrence(normalised: str, parts: Tuple[List[str], List[str]]) -> bool:

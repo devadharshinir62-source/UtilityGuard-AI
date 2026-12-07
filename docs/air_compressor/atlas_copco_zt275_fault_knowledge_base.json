@@ -1,0 +1,357 @@
+{
+  "metadata": {
+    "manufacturer": "Atlas Copco",
+    "model": "ZT275",
+    "document": "ZR/ZT 110-275 Instruction Book",
+    "document_number": "2920 1815 04",
+    "revision": "September 2015",
+    "uploaded_file": "cfbf5d.pdf",
+    "scope_note": "The manual lists protection messages and troubleshooting conditions, not a universal numeric E-code list. Some entries depend on installed options and controller configuration."
+  },
+  "protection_messages": [
+    {
+      "message": "Compressor outlet warning/shutdown level (High)",
+      "group": "General",
+      "printed_page": 133
+    },
+    {
+      "message": "Compressor outlet warning level (Low)",
+      "group": "General",
+      "printed_page": 133
+    },
+    {
+      "message": "Emergency stop status",
+      "group": "General",
+      "printed_page": 133
+    },
+    {
+      "message": "No valid pressure control",
+      "meaning": "Triggered if the compressor outlet pressure sensor fails.",
+      "group": "General",
+      "printed_page": 133
+    },
+    {
+      "message": "Warning level (Low) of intercooler pressure",
+      "group": "Elements",
+      "printed_page": 133
+    },
+    {
+      "message": "Shutdown level (Low) of intercooler pressure",
+      "group": "Elements",
+      "printed_page": 133
+    },
+    {
+      "message": "Warning/shutdown level of element 1 outlet temperature",
+      "group": "Elements",
+      "printed_page": 133
+    },
+    {
+      "message": "Warning/shutdown level of element 2 inlet temperature",
+      "group": "Elements",
+      "printed_page": 133
+    },
+    {
+      "message": "Warning/shutdown level of element 2 outlet temperature",
+      "group": "Elements",
+      "printed_page": 133
+    },
+    {
+      "message": "Overload Fan Motor",
+      "meaning": "Triggered if the overload of the fan motor trips.",
+      "group": "Fan",
+      "printed_page": 133
+    },
+    {
+      "message": "Condensate Drain IC not ok",
+      "meaning": "IC = Intercooler.",
+      "group": "Drains",
+      "printed_page": 133
+    },
+    {
+      "message": "Condensate Drain AC not ok",
+      "meaning": "AC = Aftercooler.",
+      "group": "Drains",
+      "printed_page": 133
+    },
+    {
+      "message": "Condensate drain AC2",
+      "meaning": "Additional aftercooler for Full-Feature compressors with energy recovery.",
+      "group": "Option-dependent drains",
+      "printed_page": 133
+    },
+    {
+      "message": "Condensate drain RC in",
+      "meaning": "RC = Regeneration cooler.",
+      "group": "Option-dependent drains",
+      "printed_page": 133
+    },
+    {
+      "message": "Condensate drain RC out",
+      "meaning": "RC = Regeneration cooler.",
+      "group": "Option-dependent drains",
+      "printed_page": 133
+    },
+    {
+      "message": "Condensate drain MD",
+      "meaning": "MD = MD Dryer.",
+      "group": "Option-dependent drains",
+      "printed_page": 133
+    },
+    {
+      "message": "Warning/shutdown level (Low) of DP air filter",
+      "meaning": "DP = delta pressure or pressure drop.",
+      "group": "Filters",
+      "printed_page": 133
+    },
+    {
+      "message": "DP air filter service level (Low)",
+      "group": "Filters",
+      "printed_page": 133
+    },
+    {
+      "message": "Overload Motor",
+      "group": "Main Motor",
+      "printed_page": 133
+    },
+    {
+      "message": "Starter Feedback Contact Open",
+      "meaning": "Monitors position of the delta contactor.",
+      "group": "Main Motor",
+      "printed_page": 133
+    },
+    {
+      "message": "Starter Feedback Contact Close",
+      "meaning": "Monitors position of the delta contactor.",
+      "group": "Main Motor",
+      "printed_page": 133
+    },
+    {
+      "message": "Expansion Module Communication",
+      "meaning": "If triggered, communication between Elektronikon and the expansion module failed.",
+      "group": "Communication",
+      "printed_page": 133
+    },
+    {
+      "message": "Low level warning alarm of intercooler pressure",
+      "group": "Cooler",
+      "printed_page": 134
+    },
+    {
+      "message": "High level warning alarm of cooling air inlet",
+      "group": "Cooler",
+      "printed_page": 134
+    },
+    {
+      "message": "Warning/shutdown level (Low) of oil pressure",
+      "group": "Oil circuit",
+      "printed_page": 134
+    },
+    {
+      "message": "Warning/shutdown level (High) of oil temperature",
+      "group": "Oil circuit",
+      "printed_page": 134
+    }
+  ],
+  "troubleshooting_conditions": [
+    {
+      "condition": "Compressor starts running, but does not load after a delay time",
+      "faults": [
+        [
+          "Pressure in air net is above pre-set loading pressure",
+          "Compressor will load when pressure in air net drops to pre-set loading pressure."
+        ],
+        [
+          "Loading solenoid valve inoperative",
+          "Check and replace the valve as necessary."
+        ],
+        [
+          "Full-load/no-load valve malfunctioning",
+          "Have the valve inspected."
+        ]
+      ],
+      "printed_page": 294
+    },
+    {
+      "condition": "Compressor capacity or working pressure lower than normal",
+      "faults": [
+        [
+          "Air consumption exceeds capacity of compressor",
+          "Check pneumatic plant."
+        ],
+        [
+          "Leaking connections and damaged/leaking parts",
+          "Check for leaks. Tighten leaking connections and replace damaged/leaking parts."
+        ]
+      ],
+      "printed_page": 294
+    },
+    {
+      "condition": "Oil pressure too low",
+      "faults": [
+        [
+          "Oil level too low",
+          "Top up level as described in section Before starting."
+        ],
+        [
+          "Oil filters clogged",
+          "Replace filters."
+        ]
+      ],
+      "printed_page": 294
+    },
+    {
+      "condition": "Air temperature above normal",
+      "faults": [
+        [
+          "Inlet temperature too high due to bad room ventilation or recirculation of cooling air",
+          "Improve ventilation in compressor room and prevent recirculation of cooling air."
+        ],
+        [
+          "On ZT compressors, coolers clogged",
+          "Refer to the Coolers section."
+        ]
+      ],
+      "printed_page": 294
+    },
+    {
+      "condition": "Condensate is not discharged from condensate traps during operation",
+      "faults": [
+        [
+          "Drain/pipe clogged",
+          "Check and correct."
+        ],
+        [
+          "Frozen drain piping",
+          "Check and correct."
+        ],
+        [
+          "Venting lines not/badly assembled",
+          "Check and correct."
+        ],
+        [
+          "Only on IC drain: intercooler condensate check valve defect/dirty/wrongly assembled",
+          "Check and correct."
+        ],
+        [
+          "Solenoid valve defect/dirty",
+          "Check and correct."
+        ],
+        [
+          "Manual operated solenoid valve",
+          "Set valve to automatic operation."
+        ],
+        [
+          "Level sensor defect/dirty",
+          "Clean sensor or replace as necessary."
+        ]
+      ],
+      "printed_page": 295
+    },
+    {
+      "condition": "Drain continuously discharges air",
+      "faults": [
+        [
+          "Damaged/poor assembled condensate drain (housing/seals/valve/…)",
+          "Check and correct."
+        ],
+        [
+          "Solenoid valve defect/dirty",
+          "Check and correct."
+        ],
+        [
+          "Level sensor defect/dirty",
+          "Clean sensor or replace as necessary."
+        ]
+      ],
+      "printed_page": 295
+    },
+    {
+      "condition": "Pressure dewpoint too high (Full-Feature compressors)",
+      "faults": [
+        [
+          "Compressor loading periods repeatedly too short",
+          "Take necessary action to increase duration of loading periods."
+        ],
+        [
+          "Incorrect dryer adjustment",
+          "Adjust the dryer as specified in Initial start-up."
+        ],
+        [
+          "Operating pressure too low",
+          "Do not operate the dryer below the pressure specified in Compressor data."
+        ],
+        [
+          "Dryer rotor/motor does not turn",
+          "Consult Atlas Copco Customer Center."
+        ],
+        [
+          "Rotor compartment sealing ring, sealing sectors and rotor need inspection",
+          "Consult Atlas Copco Customer Center."
+        ]
+      ],
+      "printed_page": 295
+    },
+    {
+      "condition": "Dryer inlet temperature too high",
+      "faults": [
+        [
+          "On ZT compressors, coolers clogged / insufficient cooling air / cooling air temperature too high",
+          "Check coolers and cooling air; if temperature cannot be decreased sufficiently, consult Atlas Copco Customer Center."
+        ],
+        [
+          "Regeneration air outlet temperature too low",
+          "Consult Atlas Copco Customer Center."
+        ],
+        [
+          "Drain system malfunctioning",
+          "Inspect system and replace parts where necessary."
+        ],
+        [
+          "Low load heater not functioning",
+          "Heater may be deactivated or in protection state; consult Atlas Copco Customer Center."
+        ]
+      ],
+      "printed_page": 296
+    },
+    {
+      "condition": "Regeneration air inlet temperature too low",
+      "faults": [
+        [
+          "Shut-off valve closed for dryer by-pass",
+          "Open the valve."
+        ],
+        [
+          "Operating pressure too low",
+          "Do not operate the dryer below the pressure specified in Compressor data."
+        ],
+        [
+          "Compressor loading periods too short",
+          "Take necessary action to increase duration of loading periods."
+        ],
+        [
+          "Nozzle of ejector partly obstructed",
+          "Remove and clean nozzle. Investigate cause."
+        ]
+      ],
+      "printed_page": 296
+    },
+    {
+      "condition": "Warning on heater outlet sensor",
+      "faults": [
+        [
+          "Heater outlet sensor warning",
+          "Consult Atlas Copco Customer Center."
+        ]
+      ],
+      "printed_page": 296
+    }
+  ],
+  "assistant_rules": [
+    "Do not invent numeric error codes. No numeric code is supplied by this manual for these entries.",
+    "Match the employee's exact displayed message to a documented message or troubleshooting condition.",
+    "Cite document number 2920 1815 04 and printed page in answers.",
+    "Confirm installed controller and options before treating option-dependent messages as applicable.",
+    "Do not present maintenance, electrical, internal-component, pressurized-system or replacement work as operator tasks; escalate to a qualified technician.",
+    "If no exact match exists, say the message/code is not verified in the available ZT275 documentation and ask for the exact display text."
+  ]
+}

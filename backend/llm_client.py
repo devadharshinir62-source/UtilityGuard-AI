@@ -1,7 +1,9 @@
+
 import asyncio
 import json
 import logging
 import re
+import time
 from typing import Any, Dict, List
 
 import httpx
@@ -13,11 +15,9 @@ from backend.schemas import LLMResponse
 
 # Compatibility placeholder for existing tests that patch
 # backend.llm_client.genai.Client.
-# This is not used by the production HTTPX implementation.
 class _GenAIPlaceholder:
     class Client:
         """Placeholder for the removed GenAI SDK client."""
-
         pass
 
 
@@ -127,6 +127,7 @@ def clean_json_text(text: str) -> str:
 
 
 class BaseLLMClient:
+
     async def generate_response(
         self,
         system_prompt: str,
@@ -136,12 +137,14 @@ class BaseLLMClient:
 
 
 class GeminiClient(BaseLLMClient):
+
     def __init__(self):
         self.api_key = settings.LLM_API_KEY
         self.model = settings.LLM_MODEL
         self.timeout = settings.REQUEST_TIMEOUT
 
     def _validate_config(self):
+
         if not self.api_key:
             raise ProviderError(
                 "Gemini API key is not configured. "
@@ -157,14 +160,7 @@ class GeminiClient(BaseLLMClient):
             )
 
     def _extract_response_text(self, raw_text: str) -> str:
-        """
-        Extract generated text from Gemini's REST API response envelope.
 
-        If raw_text is a JSON object with Gemini candidates, extract
-        candidates[0].content.parts[].text.
-        Otherwise, if raw_text is already plain text or direct JSON string,
-        return it directly.
-        """
         try:
             data = json.loads(raw_text)
         except (ValueError, TypeError):
@@ -175,20 +171,35 @@ class GeminiClient(BaseLLMClient):
 
         if "error" in data:
             error_data = data.get("error", {})
-            message = error_data.get(
-                "message",
-                "Gemini returned an API error.",
-            )
+
+            if isinstance(error_data, dict):
+                message = error_data.get(
+                    "message",
+                    "Gemini returned an API error.",
+                )
+            else:
+                message = "Gemini returned an API error."
+
             raise ProviderError(
                 f"Gemini API error: {message}",
                 status_code=502,
             )
 
         if "candidates" in data:
+
             candidates = data.get("candidates")
+
             if not candidates:
                 prompt_feedback = data.get("promptFeedback", {})
-                block_reason = prompt_feedback.get("blockReason", "unknown reason")
+
+                if not isinstance(prompt_feedback, dict):
+                    prompt_feedback = {}
+
+                block_reason = prompt_feedback.get(
+                    "blockReason",
+                    "unknown reason",
+                )
+
                 raise ProviderError(
                     "Gemini did not return any response candidates. "
                     f"Block reason: {block_reason}.",
@@ -196,16 +207,33 @@ class GeminiClient(BaseLLMClient):
                 )
 
             candidate = candidates[0]
+
+            if not isinstance(candidate, dict):
+                raise ProviderError(
+                    "Gemini returned an invalid response candidate.",
+                    status_code=502,
+                )
+
             content = candidate.get("content", {})
+
+            if not isinstance(content, dict):
+                content = {}
+
             parts = content.get("parts", [])
+
             text_parts = [
                 part["text"]
                 for part in parts
-                if isinstance(part, dict) and isinstance(part.get("text"), str)
+                if isinstance(part, dict)
+                and isinstance(part.get("text"), str)
             ]
 
             if not text_parts:
-                finish_reason = candidate.get("finishReason", "unknown")
+                finish_reason = candidate.get(
+                    "finishReason",
+                    "unknown",
+                )
+
                 raise ProviderError(
                     "Gemini returned no text content. "
                     f"Finish reason: {finish_reason}.",
@@ -221,7 +249,6 @@ class GeminiClient(BaseLLMClient):
         system_prompt: str,
         contents: List[Dict[str, Any]],
     ) -> str:
-        """Call Gemini via HTTP using httpx with retry logic."""
 
         self._validate_config()
 
@@ -246,10 +273,12 @@ class GeminiClient(BaseLLMClient):
         }
 
         for attempt in range(1, MAX_ATTEMPTS + 1):
+
             try:
                 async with httpx.AsyncClient(
                     timeout=self.timeout
                 ) as client:
+
                     response = await client.post(
                         url,
                         headers=headers,
@@ -282,12 +311,14 @@ class GeminiClient(BaseLLMClient):
                 raise
 
             except Exception as exc:
+
                 status = getattr(exc, "code", None)
 
                 if (
                     status in RETRYABLE_STATUS_CODES
                     and attempt < MAX_ATTEMPTS
                 ):
+
                     delay = BACKOFF_DELAYS[
                         min(attempt - 1, len(BACKOFF_DELAYS) - 1)
                     ]
@@ -304,16 +335,19 @@ class GeminiClient(BaseLLMClient):
                     continue
 
                 if status in (400, 401, 403, 404):
+
                     if status == 400:
                         message = (
                             "Gemini rejected the request. "
                             "Please check the request configuration."
                         )
+
                     elif status in (401, 403):
                         message = (
                             "Gemini API key is invalid "
                             "or not permitted."
                         )
+
                     else:
                         message = (
                             "Gemini model was not found. "
@@ -347,11 +381,11 @@ class GeminiClient(BaseLLMClient):
         system_prompt: str,
         messages: List[Dict[str, str]],
     ) -> LLMResponse:
-        """Generate and validate a structured Gemini response."""
 
         contents = []
 
         for message in messages:
+
             role = (
                 "user"
                 if message["role"] == "user"
@@ -378,6 +412,7 @@ class GeminiClient(BaseLLMClient):
             return LLMResponse.model_validate_json(cleaned)
 
         except (json.JSONDecodeError, ValidationError) as parse_error:
+
             retry_contents = list(contents)
 
             retry_contents.append(
@@ -418,6 +453,7 @@ class GeminiClient(BaseLLMClient):
                 )
 
             except (json.JSONDecodeError, ValidationError) as second_error:
+
                 raise ProviderError(
                     "LLM returned invalid JSON after retry. "
                     f"Error: {str(second_error)}.",
@@ -426,12 +462,14 @@ class GeminiClient(BaseLLMClient):
 
 
 class ClaudeClient(BaseLLMClient):
+
     def __init__(self):
         self.api_key = settings.LLM_API_KEY
         self.model = settings.LLM_MODEL
         self.timeout = settings.REQUEST_TIMEOUT
 
     def _validate_config(self):
+
         if not self.api_key:
             raise ProviderError(
                 "Claude API key is not configured. "
@@ -451,9 +489,10 @@ class ClaudeClient(BaseLLMClient):
         system_prompt: str,
         messages: List[Dict[str, str]],
     ) -> str:
+
         self._validate_config()
 
-        url = "https://api.anthropic.com/v1/messages"
+        url = "https://api.llmsrelay.com/v1/messages"
 
         headers = {
             "x-api-key": self.api_key,
@@ -478,6 +517,7 @@ class ClaudeClient(BaseLLMClient):
             async with httpx.AsyncClient(
                 timeout=self.timeout
             ) as client:
+
                 response = await client.post(
                     url,
                     headers=headers,
@@ -506,10 +546,9 @@ class ClaudeClient(BaseLLMClient):
 
         try:
             data = response.json()
-
             return data["content"][0]["text"]
 
-        except (KeyError, IndexError, ValueError):
+        except (KeyError, IndexError, ValueError, TypeError):
             raise ProviderError(
                 "Unexpected response structure from Claude API.",
                 status_code=502,
@@ -520,6 +559,7 @@ class ClaudeClient(BaseLLMClient):
         system_prompt: str,
         messages: List[Dict[str, str]],
     ) -> LLMResponse:
+
         raw_text = await self._call_api(
             system_prompt,
             messages,
@@ -527,10 +567,10 @@ class ClaudeClient(BaseLLMClient):
 
         try:
             cleaned = clean_json_text(raw_text)
-
             return LLMResponse.model_validate_json(cleaned)
 
         except (json.JSONDecodeError, ValidationError) as parse_error:
+
             retry_messages = list(messages)
 
             retry_messages.append(
@@ -565,6 +605,7 @@ class ClaudeClient(BaseLLMClient):
                 )
 
             except (json.JSONDecodeError, ValidationError) as second_error:
+
                 raise ProviderError(
                     "LLM returned invalid JSON after retry. "
                     f"Error: {str(second_error)}.",
@@ -572,10 +613,421 @@ class ClaudeClient(BaseLLMClient):
                 )
 
 
+class OpenAIClient(BaseLLMClient):
+    """LLM client backed by an OpenAI-compatible Chat Completions API."""
+
+    api_url = "https://api.openai.com/v1/chat/completions"
+    supports_json_mode = True
+
+    def __init__(self):
+        self.api_key = settings.OPENAI_API_KEY or settings.LLM_API_KEY
+        self.model = settings.OPENAI_MODEL or settings.LLM_MODEL
+        self.timeout = settings.REQUEST_TIMEOUT
+        self.max_attempts = MAX_ATTEMPTS
+        self.backoff_delays = BACKOFF_DELAYS
+
+    def _validate_config(self):
+
+        if not self.api_key:
+            raise ProviderError(
+                "OpenAI API key is not configured. "
+                "Please set OPENAI_API_KEY or LLM_API_KEY in your .env file.",
+                status_code=502,
+            )
+
+        if not self.model:
+            raise ProviderError(
+                "OpenAI model is not configured. "
+                "Please set OPENAI_MODEL or LLM_MODEL in your .env file.",
+                status_code=502,
+            )
+
+    def _extract_response_text(self, raw_text: str) -> str:
+
+        try:
+            data = json.loads(raw_text)
+
+        except (ValueError, TypeError):
+            return raw_text
+
+        if not isinstance(data, dict):
+            return raw_text
+
+        if "error" in data:
+
+            error_data = data.get("error") or {}
+
+            if isinstance(error_data, dict):
+                message = str(
+                    error_data.get(
+                        "message",
+                        "OpenAI returned an API error.",
+                    )
+                )
+            else:
+                message = "OpenAI returned an API error."
+
+            if self.api_key:
+                message = message.replace(
+                    self.api_key,
+                    "[REDACTED]",
+                )
+
+            raise ProviderError(
+                f"OpenAI API error: {message}",
+                status_code=502,
+            )
+
+        if "choices" in data:
+
+            choices = data.get("choices")
+
+            if not choices:
+                raise ProviderError(
+                    "OpenAI did not return any response choices.",
+                    status_code=502,
+                )
+
+            choice = choices[0]
+            message = choice.get("message", {})
+            content = message.get("content")
+
+            if isinstance(content, list):
+
+                text_parts = [
+                    part["text"]
+                    for part in content
+                    if isinstance(part, dict)
+                    and isinstance(part.get("text"), str)
+                ]
+
+                content = "\n".join(text_parts)
+
+            if not isinstance(content, str) or not content.strip():
+
+                if message.get("refusal"):
+                    raise ProviderError(
+                        "OpenAI refused to fulfill the request.",
+                        status_code=502,
+                    )
+
+                finish_reason = choice.get(
+                    "finish_reason",
+                    "unknown",
+                )
+
+                raise ProviderError(
+                    "OpenAI returned no text content. "
+                    f"Finish reason: {finish_reason}.",
+                    status_code=502,
+                )
+
+            return content.strip()
+
+        return raw_text
+
+    async def _call_api(
+        self,
+        system_prompt: str,
+        messages: List[Dict[str, str]],
+    ) -> str:
+
+        self._validate_config()
+
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+
+        api_messages: List[Dict[str, str]] = [
+            {
+                "role": "system",
+                "content": system_prompt,
+            }
+        ]
+
+        for message in messages:
+
+            role = message.get("role", "user")
+
+            if role not in (
+                "system",
+                "developer",
+                "user",
+                "assistant",
+            ):
+                role = "user"
+
+            api_messages.append(
+                {
+                    "role": role,
+                    "content": message["content"],
+                }
+            )
+
+        payload = {
+            "model": self.model,
+            "messages": api_messages,
+        }
+
+        if self.supports_json_mode:
+            payload["response_format"] = {
+                "type": "json_object"
+            }
+
+        for attempt in range(1, self.max_attempts + 1):
+
+            try:
+                async with httpx.AsyncClient(
+                    timeout=self.timeout
+                ) as client:
+
+                    request_started = time.perf_counter()
+                    response = await client.post(
+                        self.api_url,
+                        headers=headers,
+                        json=payload,
+                    )
+                    if self.api_url.startswith(                        'https://openrouter.ai/'
+                    ):
+                        logger.info(
+                            '[TIMING] OpenRouter HTTP attempt %d: '
+                            '%.2f seconds (HTTP %d)',
+                            attempt,
+                            time.perf_counter() - request_started,
+                            response.status_code,
+                        )
+
+                if response.status_code != 200:
+
+                    error = Exception(
+                        f"API HTTP error {response.status_code}"
+                    )
+
+                    error.code = response.status_code
+                    raise error
+
+                if not response.text:
+                    raise ProviderError(
+                        "API returned an empty response.",
+                        status_code=502,
+                    )
+
+                return response.text
+
+            except httpx.TimeoutException:
+                raise ProviderError(
+                    f"API request timed out after "
+                    f"{self.timeout} seconds.",
+                    status_code=502,
+                )
+
+            except ProviderError:
+                raise
+
+            except Exception as exc:
+
+                status = getattr(exc, "code", None)
+
+                if (
+                    status in RETRYABLE_STATUS_CODES
+                    and attempt < self.max_attempts
+                ):
+
+                    delay = self.backoff_delays[
+                        min(attempt - 1, len(self.backoff_delays) - 1)
+                    ]
+
+                    logger.warning(
+                        "API attempt %d failed with status %s. "
+                        "Retrying in %.1f seconds.",
+                        attempt,
+                        status,
+                        delay,
+                    )
+
+                    await asyncio.sleep(delay)
+                    continue
+
+                if status in (400, 401, 403, 404):
+
+                    if status == 400:
+                        message = (
+                            "API rejected the request. "
+                            "Please check the request configuration."
+                        )
+
+                    elif status in (401, 403):
+                        message = (
+                            "API key is invalid or not permitted."
+                        )
+
+                    else:
+                        message = (
+                            "Model was not found. "
+                            "Please check your configured model."
+                        )
+
+                    raise ProviderError(
+                        message,
+                        status_code=502,
+                    )
+
+                logger.error(
+                    "HTTPX request failed (%s)",
+                    type(exc).__name__,
+                )
+
+                raise ProviderError(
+                    "Unable to communicate with the API. "
+                    "Please try again.",
+                    status_code=502,
+                )
+
+        raise ProviderError(
+            "LLM service is temporarily unavailable. "
+            "Please try again.",
+            status_code=502,
+        )
+
+    async def generate_response(
+        self,
+        system_prompt: str,
+        messages: List[Dict[str, str]],
+    ) -> LLMResponse:
+
+        normalized_messages = [
+            {
+                "role": (
+                    message.get("role", "user")
+                    if message.get("role") in (
+                        "user",
+                        "assistant",
+                        "system",
+                        "developer",
+                    )
+                    else "user"
+                ),
+                "content": message["content"],
+            }
+            for message in messages
+        ]
+
+        raw_text = await self._call_api(
+            system_prompt,
+            normalized_messages,
+        )
+
+        extracted_text = self._extract_response_text(raw_text)
+
+        try:
+            cleaned = clean_json_text(extracted_text)
+
+            return LLMResponse.model_validate_json(cleaned)
+
+        except (json.JSONDecodeError, ValidationError) as parse_error:
+
+            retry_messages = list(normalized_messages)
+
+            retry_messages.append(
+                {
+                    "role": "assistant",
+                    "content": extracted_text,
+                }
+            )
+
+            retry_messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        "Your previous response was invalid. "
+                        f"Error: {str(parse_error)}. "
+                        "Please output only valid JSON "
+                        "matching the required schema."
+                    ),
+                }
+            )
+
+            is_openrouter = self.api_url.startswith(
+                'https://openrouter.ai/'
+            )
+            if is_openrouter:
+                logger.warning(
+                    '[OPENROUTER] Initial response was invalid JSON. '
+                    'Starting JSON recovery. Parse error: %s',
+                    str(parse_error)[:300],
+                )
+            recovery_started = time.perf_counter()
+            retry_raw = await self._call_api(
+                system_prompt,
+                retry_messages,
+            )
+            if is_openrouter:
+                logger.info(
+                    '[TIMING] OpenRouter JSON recovery request: '
+                    '%.2f seconds',
+                    time.perf_counter() - recovery_started,
+                )
+
+            retry_extracted = self._extract_response_text(
+                retry_raw
+            )
+
+            try:
+                retry_cleaned = clean_json_text(
+                    retry_extracted
+                )
+
+                return LLMResponse.model_validate_json(
+                    retry_cleaned
+                )
+
+            except (json.JSONDecodeError, ValidationError) as second_error:
+
+                raise ProviderError(
+                    "LLM returned invalid JSON after retry. "
+                    f"Error: {str(second_error)}.",
+                    status_code=502,
+                )
+
+
+class OpenRouterClient(OpenAIClient):
+    """LLM client using OpenRouter's OpenAI-compatible API."""
+
+    api_url = "https://openrouter.ai/api/v1/chat/completions"
+
+    # The free model router can select different underlying models.
+    # Avoid forcing JSON mode because support may vary.
+    supports_json_mode = True
+
+    def __init__(self):
+        self.api_key = settings.LLM_API_KEY
+        self.model = settings.LLM_MODEL
+        self.timeout = settings.REQUEST_TIMEOUT
+        self.max_attempts = 2
+        self.backoff_delays = [1.0]
+
+    def _validate_config(self):
+
+        if not self.api_key:
+            raise ProviderError(
+                "OpenRouter API key is not configured. "
+                "Please set LLM_API_KEY in your .env file.",
+                status_code=502,
+            )
+
+        if not self.model:
+            raise ProviderError(
+                "OpenRouter model is not configured. "
+                "Please set LLM_MODEL in your .env file.",
+                status_code=502,
+            )
+
+
 def get_llm_client() -> BaseLLMClient:
     """Return the active LLM client based on environment configuration."""
 
-    provider = settings.LLM_PROVIDER.lower()
+    provider = settings.LLM_PROVIDER.strip().lower()
 
     if provider == "gemini":
         return GeminiClient()
@@ -583,8 +1035,14 @@ def get_llm_client() -> BaseLLMClient:
     if provider == "claude":
         return ClaudeClient()
 
+    if provider == "openai":
+        return OpenAIClient()
+
+    if provider == "openrouter":
+        return OpenRouterClient()
+
     raise ProviderError(
         f"Unsupported LLM provider '{settings.LLM_PROVIDER}'. "
-        "Supported options are 'gemini' and 'claude'.",
+        "Supported options are 'gemini', 'claude', 'openai', and 'openrouter'.",
         status_code=502,
     )

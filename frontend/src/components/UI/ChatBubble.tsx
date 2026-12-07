@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Bot, User } from 'lucide-react';
+import { AlertTriangle, Wrench, UserCheck } from 'lucide-react';
 import type { LLMResponse } from '../../types/troubleshooting';
 import { DiagnosisCard } from './DiagnosisCard';
 import { EscalationCard } from './EscalationCard';
@@ -22,13 +22,16 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ sender, content, respons
 
   if (isUser) {
     return (
-      <div className="flex justify-end mb-3">
-        <div className="flex items-start gap-2 max-w-lg">
-          <div className="bg-teal-600 text-gray-100 px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm leading-relaxed shadow">
-            {content}
+      <div className="flex justify-end mb-3.5">
+        <div className="flex items-start gap-2.5 max-w-xl">
+          <div className="bg-[#14323c] border border-teal-500/30 text-teal-100 px-4 py-3 rounded-2xl rounded-tr-xs text-xs md:text-sm leading-relaxed shadow-md">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-teal-400/80 mb-1 font-semibold">
+              Plant Operator
+            </div>
+            <div className="whitespace-pre-wrap">{content}</div>
           </div>
-          <div className="w-7 h-7 rounded-full bg-teal-800 border border-teal-500/30 flex items-center justify-center flex-shrink-0 text-teal-200">
-            <User className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-lg bg-teal-900/60 border border-teal-500/40 flex items-center justify-center flex-shrink-0 text-teal-300 shadow">
+            <UserCheck className="w-4 h-4" />
           </div>
         </div>
       </div>
@@ -41,18 +44,36 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ sender, content, respons
 
   return (
     <div className="flex justify-start mb-4">
-      <div className="flex items-start gap-2.5 max-w-2xl">
-        <div className="w-8 h-8 rounded-full bg-navy border border-teal/40 flex items-center justify-center flex-shrink-0 text-teal shadow-md mt-0.5">
-          <Bot className="w-4 h-4" />
+      <div className="flex items-start gap-2.5 max-w-2xl w-full">
+        <div className="w-8 h-8 rounded-lg bg-[#151c33] border border-blue-500/30 flex items-center justify-center flex-shrink-0 text-blue-400 shadow-md mt-0.5">
+          <Wrench className="w-4 h-4 text-teal" />
         </div>
 
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 space-y-2.5 min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-gray-400 font-bold">
+              DICV Assistant
+            </span>
+            {isDiagnose && (
+              <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-teal-950/60 text-teal border border-teal-500/30">
+                Evaluation Output
+              </span>
+            )}
+            {isEscalate && (
+              <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-red-950/60 text-red-400 border border-red-500/30">
+                Escalation Notice
+              </span>
+            )}
+          </div>
+
           {/* Prominent Safety Warning for standard question actions */}
           {!isDiagnose && !isEscalate && response?.safety_warning && (
-            <div className="p-3 bg-red-950/80 border border-red-500/60 rounded-lg text-red-200 text-xs shadow-md flex items-start gap-2">
+            <div className="p-3 bg-red-950/70 border border-red-500/50 rounded-lg text-red-200 text-xs shadow-md flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <span className="font-semibold text-red-300">Safety Notice: </span>
+              <div className="leading-relaxed">
+                <span className="font-semibold text-red-300 uppercase tracking-wide text-[10px] font-mono block mb-0.5">
+                  Precautionary Notice
+                </span>
                 {response.safety_warning}
               </div>
             </div>
@@ -60,8 +81,8 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ sender, content, respons
 
           {/* Standard conversational response or question bubble */}
           {content && (
-            <div className="bg-charcoal-800 border border-gray-700/60 text-gray-100 px-4 py-3 rounded-2xl rounded-tl-sm text-sm leading-relaxed shadow-md">
-              {content}
+            <div className="bg-[#12172b] border border-gray-800 text-gray-100 px-4 py-3 rounded-2xl rounded-tl-xs text-xs md:text-sm leading-relaxed shadow-md">
+              <div className="whitespace-pre-wrap">{content}</div>
             </div>
           )}
 

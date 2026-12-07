@@ -26,6 +26,12 @@ OFFICIAL_MANUFACTURER_DOMAINS = {
     "carrier.com",
     "trane.com",
     "johnsoncontrols.com",
+    "york.com",
+    "daikinapplied.com",
+    "bluestarindia.com",
+    "voltas.com",
+    "dunham-bush.com",
+    "smardt.com",
 }
 
 
@@ -105,7 +111,9 @@ def assess_relevance(
             "troubleshooting",
             "fault code",
             "error code",
+            "alarm code",
             "compressor",
+            "chiller",
             "service guide",
         )
     )

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 class EquipmentType(str, Enum):
     AIR_COMPRESSOR = "Air Compressor"
     VRV_UNIT = "VRV Unit"
+    CHILLER = "Chiller"
 
 class SupportedLanguage(str, Enum):
     ENGLISH = "English"

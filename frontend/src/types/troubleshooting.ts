@@ -1,4 +1,4 @@
-export type EquipmentType = 'Air Compressor' | 'VRV Unit';
+export type EquipmentType = 'Air Compressor' | 'VRV Unit' | 'Chiller';
 
 export type SupportedLanguage = 'English' | 'Tamil' | 'Hindi';
 
